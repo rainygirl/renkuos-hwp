@@ -1327,7 +1327,7 @@ class Editor : public BWindow {
     if (endpoint)
       j.op.para = j.op.index = 0;
     string error;
-    if (!j.Execute()) {
+    if (!page->Preview(j)) {
       pageStatus->SetText(j.output.c_str());
       if (repaint && paper->dirty) {
         string message = j.output + " 동작을 취소하려면 Alt+Z를 누르세요.";
@@ -1870,8 +1870,11 @@ class Editor : public BWindow {
       initialPart = script.substr(part.from, part.to - part.from);
       field = new FormulaInput(initialPart);
       field->part = true;
-      field->MoveTo(600, 5);
-      hint->ResizeTo(86, 30);
+      float s = objectTools->RowScale();
+      field->MoveTo(600 * s, Ui(5));
+      field->ResizeTo(359 * s, Ui(28));
+      field->SetTextRect(BRect(6, 4, 353 * s, Ui(27)));
+      hint->ResizeTo(86 * s, Ui(30));
       static const char *names[] = {
           "분자",    "분모",      "근호 안", "근지수",  "밑",      "아래 첨자",
           "위 첨자", "행렬 원소", "위 항",   "아래 항", "괄호 안", "수식 행"};
@@ -1880,7 +1883,7 @@ class Editor : public BWindow {
       field->SetToolTip("Tab  요소 전환   Enter  적용   Esc  취소");
     } else {
       field = new FormulaInput(script);
-      hint->ResizeTo(460, 30);
+      hint->ResizeTo(460 * objectTools->RowScale(), Ui(30));
       hint->SetText("수식 요소 클릭     Enter  적용     Esc  취소");
       page->AddChild(field);
     }
@@ -1985,7 +1988,7 @@ class Editor : public BWindow {
     frame.op.b = 1 | (codeMenu->IsMarked() ? 4 : 0) |
                  (paragraphMenu->IsMarked() ? 8 : 0);
     string error;
-    if (!frame.Execute())
+    if (!page->Preview(frame))
       pageStatus->SetText(frame.output.c_str());
     else if (!page->Frame(frame, false, error))
       pageStatus->SetText(error.c_str());
@@ -2247,13 +2250,20 @@ class Editor : public BWindow {
     if (tracking)
       state += "   ·   변경 추적";
     char info[256];
-    snprintf(info, sizeof info, "  %s    |    구역 %d / %d    |    %s    %s",
+    snprintf(info, sizeof info, "%s   |   구역 %d / %d   |   %s",
              Ends(path, ".hwpx") ? "HWPX" : "HWP", section + 1, total,
-             state.c_str(),
-             objects ? "· 셀 클릭으로 입력   그림·수식 클릭으로 편집" : "");
+             state.c_str());
+    const char *hint = "셀 클릭으로 입력   그림·수식 클릭으로 편집";
+    string label(info);
+    if (objects) {
+      string full = label + "   ·   " + hint;
+      if (status->StringWidth(full.c_str()) <= status->Bounds().Width())
+        label = full;
+    }
+    status->SetToolTip(objects ? hint : nullptr);
     previous->SetEnabled(section > 0);
     next->SetEnabled(section + 1 < total);
-    status->SetText(info);
+    status->SetText(label.c_str());
   }
   bool Discard() {
     return !Dirty() ||
@@ -2496,10 +2506,11 @@ public:
   Editor()
       : BWindow(BRect(32, 52, 1248, 826), "RenkuHWP", B_TITLED_WINDOW,
                 B_QUIT_ON_WINDOW_CLOSE) {
-    SetSizeLimits(1010, 4000, 525, 4000);
     BRect screen = BScreen(this).Frame();
-    ResizeTo(std::clamp(screen.Width() - 100, 1010.f, 1216.f),
-             std::clamp(screen.Height() - 112, 525.f, 774.f));
+    SetSizeLimits(1010, 8192, 525, 8192);
+    MoveTo(32, Ui(52));
+    ResizeTo(std::clamp(screen.Width() - 100, 1010.f, Ui(1216)),
+             std::clamp(screen.Height() - Ui(112), 525.f, Ui(774)));
     auto bar = new BMenuBar(Bounds(), "menu");
     AddChild(bar);
     auto file = new BMenu("파일");
@@ -2853,12 +2864,15 @@ public:
     formatBar = new FormatBar(r.right);
     bg->AddChild(formatBar);
     page = new Page(
-        BRect(0, 81, r.right - B_V_SCROLL_BAR_WIDTH - 1, r.bottom - 34));
+        BRect(0, Ui(81), r.right - B_V_SCROLL_BAR_WIDTH - 1, r.bottom - Ui(34)));
     bg->AddChild(page);
     page->InstallBars();
+    const float infoWidth = std::min(Ui(505), 555.f);
     pageStatus = new BStringView(
-        BRect(r.right - 505, r.bottom - 30, r.right - 15, r.bottom - 4),
+        BRect(r.right - infoWidth, r.bottom - Ui(32), r.right - Ui(10), r.bottom - Ui(2)),
         "page label", "", B_FOLLOW_RIGHT | B_FOLLOW_BOTTOM);
+    pageStatus->SetTruncation(B_TRUNCATE_END);
+    pageStatus->SetFontSize(Ui(12));
     pageStatus->SetViewColor(bg->ViewColor());
     bg->AddChild(pageStatus);
     bg->AddChild(new Clock());
@@ -2868,8 +2882,10 @@ public:
     paper = new Paper(BRect(-10000, 0, -9200, 640));
     bg->AddChild(paper);
     status =
-        new BStringView(BRect(12, r.bottom - 30, r.right - 524, r.bottom - 4),
+        new BStringView(BRect(Ui(12), r.bottom - Ui(32), r.right - infoWidth - Ui(8), r.bottom - Ui(2)),
                         "status", "", B_FOLLOW_LEFT_RIGHT | B_FOLLOW_BOTTOM);
+    status->SetTruncation(B_TRUNCATE_END);
+    status->SetFontSize(Ui(12));
     status->SetViewColor(bg->ViewColor());
     bg->AddChild(status);
     BMessenger target(this);

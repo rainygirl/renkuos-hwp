@@ -3,7 +3,7 @@ set -e
 
 ARCH="$1"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${2:-0.51.0-1}"
+VERSION="${2:-0.52.0-2}"
 CONTAINER="${CONTAINER:-haiku-builder}"
 PACKAGE_TOOL="${PACKAGE_TOOL:-/root/renku-arm64-work/generated.arm64/objects/linux/arm64/release/tools/package/package}"
 

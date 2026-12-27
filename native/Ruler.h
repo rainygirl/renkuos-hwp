@@ -1,6 +1,6 @@
 // Included inside Page. Document geometry uses 7200 HWPUNIT per inch.
 // The ruler shares the page bitmap's translation and 96 dpi scale.
-static constexpr int rail = 26;
+const int rail = int(Ui(26));
 struct Pin {
   int kind;
   float x, y;
@@ -22,14 +22,14 @@ void Label(float x, float y, const char *s) {
   SetDrawingMode(B_OP_COPY);
 }
 void TabSign(int type, float x, float y) {
-  SetPenSize(2);
+  SetPenSize(Ui(2));
   if (type == 2)
-    StrokeLine(BPoint(x - 5, y), BPoint(x + 5, y));
+    StrokeLine(BPoint(x - Ui(5), y), BPoint(x + Ui(5), y));
   else
-    StrokeLine(BPoint(x, y), BPoint(x + (type == 1 ? -6 : 6), y));
-  StrokeLine(BPoint(x, y), BPoint(x, y - 6));
+    StrokeLine(BPoint(x, y), BPoint(x + Ui(type == 1 ? -6 : 6), y));
+  StrokeLine(BPoint(x, y), BPoint(x, y - Ui(6)));
   if (type == 3)
-    FillEllipse(BPoint(x + 4, y - 4), 1, 1);
+    FillEllipse(BPoint(x + Ui(4), y - Ui(4)), Ui(1), Ui(1));
   SetPenSize(1);
 }
 void Axis(bool vertical, float start, float end, float zero, float stop) {
@@ -43,15 +43,15 @@ void Axis(bool vertical, float start, float end, float zero, float stop) {
   FillRect(box(start, end));
   SetHighColor(253, 254, 255);
   FillRect(box(zero, stop));
-  SetFontSize(10);
+  SetFontSize(Ui(10));
   const float mm = unit * 7200 / 25.4f;
   const int step = mm >= 3 ? 1 : mm >= 1.25f ? 5 : 10;
-  int every = mm >= 2.1f ? 10 : mm >= 1 ? 20 : 50;
+  int every = mm >= 2.1f * UiScale() ? 10 : mm >= UiScale() ? 20 : 50;
   int first =
       int(ceilf((std::max(start, float(rail)) - zero) / (mm * step))) * step;
   for (int n = first; zero + n * mm <= std::min(last, end); n += step) {
     float p = roundf(zero + n * mm);
-    int h = n % 10 == 0 ? 7 : n % 5 == 0 ? 5 : 3;
+    int h = int(Ui(n % 10 == 0 ? 7 : n % 5 == 0 ? 5 : 3));
     bool in = p >= zero - 0.5f && p <= stop + 0.5f;
     SetHighColor(in ? rgb_color{96, 117, 142, 255}
                     : rgb_color{138, 154, 174, 255});
@@ -64,9 +64,9 @@ void Axis(bool vertical, float start, float end, float zero, float stop) {
       snprintf(num, sizeof num, "%d", n / 10);
       SetHighColor(51, 72, 100);
       if (vertical)
-        Label(10, p + 4, num);
+        Label(Ui(10), p + Ui(4), num);
       else
-        Label(p, 16, num);
+        Label(p, Ui(16), num);
     }
   }
   SetHighColor(160, 176, 196);
@@ -125,13 +125,13 @@ void DrawRuler() {
   if (allowMargin) {
     for (int k = 0; k < 4; k++)
       pins.push_back(
-          {k, k < 2 ? pageEdge[k] : 21.f, k < 2 ? 21.f : pageEdge[k], 0});
+          {k, k < 2 ? pageEdge[k] : Ui(21), k < 2 ? Ui(21) : pageEdge[k], 0});
   }
   if (allowPara) {
-    pins.push_back({4, paraLeft + int32(ps.index) * unit, 5, 0});
+    pins.push_back({4, paraLeft + int32(ps.index) * unit, Ui(5), 0});
     for (auto &e : marks)
       if (e.op.kind == 43 && e.op.index < 4 && e.op.para < 0xffffff)
-        pins.push_back({5 + int(e.op.index), origin + e.op.para * unit, 22,
+        pins.push_back({5 + int(e.op.index), origin + e.op.para * unit, Ui(22),
                         e.op.para + 1});
   }
   for (auto p : pins) {
@@ -140,23 +140,19 @@ void DrawRuler() {
       continue;
     SetHighColor(39, 98, 190);
     if (p.kind < 2)
-      FillTriangle(BPoint(x - 6, 25), BPoint(x + 6, 25), BPoint(x, 17));
+      FillTriangle(BPoint(x - Ui(6), rail - 1), BPoint(x + Ui(6), rail - 1), BPoint(x, Ui(17)));
     else if (p.kind < 4)
-      FillTriangle(BPoint(25, y - 6), BPoint(25, y + 6), BPoint(17, y));
+      FillTriangle(BPoint(rail - 1, y - Ui(6)), BPoint(rail - 1, y + Ui(6)), BPoint(Ui(17), y));
     else if (p.kind == 4) {
       SetHighColor(221, 110, 27);
-      FillTriangle(BPoint(x - 6, 1), BPoint(x + 6, 1), BPoint(x, 9));
+      FillTriangle(BPoint(x - Ui(6), 1), BPoint(x + Ui(6), 1), BPoint(x, Ui(9)));
     } else
       TabSign(p.kind - 5, x, y);
   }
   SetHighColor(232, 239, 250);
   FillRect(BRect(0, 0, rail - 1, rail - 1));
   SetHighColor(37, 85, 165);
-  TabSign(tabType,
-          tabType == 0 || tabType == 3 ? 10
-          : tabType == 1               ? 16
-                                       : 13,
-          16);
+  TabSign(tabType, Ui(tabType == 0 || tabType == 3 ? 10 : tabType == 1 ? 16 : 13), Ui(16));
   if (active >= 0) {
     bool vert = active == 2 || active == 3;
     SetHighColor(30, 112, 208);
@@ -176,12 +172,12 @@ void DrawRuler() {
                : active == 4 ? "첫 줄"
                              : "탭",
                value);
-    SetFontSize(12);
-    float x = vert ? 34 : std::clamp(guide + 9, 34.f, Bounds().right - 135);
-    float y = vert ? std::clamp(guide + 8, 33.f, Bounds().bottom - 29) : 34;
-    FillRoundRect(BRect(x, y, x + 124, y + 24), 4, 4);
+    SetFontSize(Ui(12));
+    float x = vert ? Ui(34) : std::clamp(guide + Ui(9), Ui(34), Bounds().right - Ui(135));
+    float y = vert ? std::clamp(guide + Ui(8), Ui(33), Bounds().bottom - Ui(29)) : Ui(34);
+    FillRoundRect(BRect(x, y, x + Ui(124), y + Ui(24)), 4, 4);
     SetHighColor(255, 255, 255);
-    Label(x + 62, y + 17, buf);
+    Label(x + Ui(62), y + Ui(17), buf);
   }
   PopState();
 }
@@ -205,7 +201,7 @@ bool BeginRuler(BPoint p) {
   active = -1;
   removeTab = false;
   for (auto pin : pins) {
-    if (fabsf(p.x - pin.x) <= 7 && fabsf(p.y - pin.y) <= 7) {
+    if (fabsf(p.x - pin.x) <= Ui(7) && fabsf(p.y - pin.y) <= Ui(7)) {
       held = pin;
       active = pin.kind;
       break;
@@ -213,7 +209,7 @@ bool BeginRuler(BPoint p) {
   }
   if (active < 0 && allowPara && p.y < rail && p.x > origin && p.x < limit) {
     active = 5 + tabType;
-    held = {active, p.x, 21, 0};
+    held = {active, p.x, Ui(21), 0};
   }
   if (active >= 0) {
     press = p;
@@ -225,7 +221,7 @@ bool BeginRuler(BPoint p) {
 void MoveRuler(BPoint p) {
   bool vert = active == 2 || active == 3;
   float pos = vert ? held.y + p.y - press.y : held.x + p.x - press.x;
-  removeTab = p.y > rail + 12 || p.y < -10;
+  removeTab = p.y > rail + Ui(12) || p.y < -Ui(10);
   if (active < 4) {
     float maximum = rawMargin[active] +
                     (fabsf(pageEdge[active] - pageEdge[active ^ 1]) / unit) -

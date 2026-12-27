@@ -15,12 +15,15 @@ static constexpr struct SheetSize {
               {"Legal", 62208, 102816},   {"사용자 정의", 0, 0}};
 static constexpr int customSheet = sizeof(sheets) / sizeof(SheetSize) - 1;
 
+static BRect SheetRect(float l, float t, float r, float b) {
+  return ScaledRect(PanelScale(666, 475), l, t, r, b);
+}
 class SheetDiagram : public BView {
 public:
   PaperValues values{};
   bool valid = false;
   SheetDiagram()
-      : BView(BRect(367, 46, 644, 333), "인쇄 영역", B_FOLLOW_NONE,
+      : BView(SheetRect(367, 46, 644, 333), "인쇄 영역", B_FOLLOW_NONE,
               B_WILL_DRAW) {
     SetViewColor(228, 235, 244);
   }
@@ -28,7 +31,7 @@ public:
     if (!valid)
       return;
     const auto &v = values;
-    float scale = std::min(239.f / v[0], 249.f / v[1]);
+    float scale = std::min((Bounds().Width() - 38) / v[0], (Bounds().Height() - 38) / v[1]);
     float w = roundf(v[0] * scale), h = roundf(v[1] * scale);
     BRect page(0, 0, w, h);
     page.OffsetTo(roundf((Bounds().Width() - w) / 2),
@@ -90,7 +93,7 @@ class PageSetup : public BWindow {
   }
   BStringView *Text(float x, float y, float w, const char *title,
                     bool bold = false) {
-    auto t = new BStringView(BRect(x, y, x + w, y + 23), title, title);
+    auto t = new BStringView(SheetRect(x, y, x + w, y + 23), title, title);
     panel->AddChild(t);
     t->SetHighColor(41, 61, 86);
     if (bold)
@@ -105,18 +108,18 @@ class PageSetup : public BWindow {
       m->AddInt32("choice", i);
       menu->AddItem(new BMenuItem(names[i].c_str(), m));
     }
-    auto f = new BMenuField(BRect(x, y, x + width, y + 28), label, label, menu,
+    auto f = new BMenuField(SheetRect(x, y, x + width, y + 28), label, label, menu,
                             true);
-    f->SetDivider(divider);
+    f->SetDivider(divider * PanelScale(666, 475));
     panel->AddChild(f);
     menu->SetTargetForItems(this);
     menu->ItemAt(0)->SetMarked(true);
     return f;
   }
   void Field(int i, const char *label, float x, float y) {
-    auto f = new BTextControl(BRect(x, y, x + 145, y + 27), label, label, "",
+    auto f = new BTextControl(SheetRect(x, y, x + 145, y + 27), label, label, "",
                               new BMessage('metr'));
-    f->SetDivider(60);
+    f->SetDivider(60 * PanelScale(666, 475));
     f->SetAlignment(B_ALIGN_LEFT, B_ALIGN_RIGHT);
     f->SetModificationMessage(new BMessage('metr'));
     panel->AddChild(f);
@@ -183,7 +186,7 @@ class PageSetup : public BWindow {
 
 public:
   PageSetup(BWindow *parent, PaperValues initial, int section, int count)
-      : BWindow(BRect(0, 0, 666, 475), "편집 용지 — RenkuHWP",
+      : BWindow(SheetRect(0, 0, 666, 475), "편집 용지 — RenkuHWP",
                 B_TITLED_WINDOW_LOOK, B_MODAL_SUBSET_WINDOW_FEEL,
                 B_NOT_RESIZABLE | B_NOT_ZOOMABLE | B_CLOSE_ON_ESCAPE),
         target(parent), original(initial), values(initial) {
@@ -203,15 +206,15 @@ public:
     Field(0, "폭", 22, 83);
     Field(1, "높이", 189, 83);
     Text(22, 121, 55, "방향");
-    portrait = new BRadioButton(BRect(86, 119, 165, 145), "세로", "세로",
+    portrait = new BRadioButton(SheetRect(86, 119, 165, 145), "세로", "세로",
                                 new BMessage('port'));
-    landscape = new BRadioButton(BRect(190, 119, 269, 145), "가로", "가로",
+    landscape = new BRadioButton(SheetRect(190, 119, 269, 145), "가로", "가로",
                                  new BMessage('land'));
     panel->AddChild(portrait);
     panel->AddChild(landscape);
     binding = Menu(22, 155, 312, "제본", 60, 'bind', {"한쪽", "맞쪽", "위로"});
     Text(22, 197, 165, "용지 여백   (mm)", true);
-    auto resetMargins = new BButton(BRect(218, 195, 334, 222), "기본 여백",
+    auto resetMargins = new BButton(SheetRect(218, 195, 334, 222), "기본 여백",
                                     "기본 여백", new BMessage('marg'));
     panel->AddChild(resetMargins);
     Field(2, "왼쪽", 22, 232);
@@ -231,11 +234,11 @@ public:
     scope = Menu(22, 385, 312, "적용 범위", 85, 'scop', {current, "문서 전체"});
     warning = Text(22, 429, 362, "");
     warning->SetHighColor(184, 57, 40);
-    panel->AddChild(new BButton(BRect(387, 424, 467, 455), "원래대로",
+    panel->AddChild(new BButton(SheetRect(387, 424, 467, 455), "원래대로",
                                 "원래대로", new BMessage('orig')));
-    panel->AddChild(new BButton(BRect(477, 424, 555, 455), "취소", "취소",
+    panel->AddChild(new BButton(SheetRect(477, 424, 555, 455), "취소", "취소",
                                 new BMessage(B_QUIT_REQUESTED)));
-    apply = new BButton(BRect(565, 424, 644, 455), "적용", "적용",
+    apply = new BButton(SheetRect(565, 424, 644, 455), "적용", "적용",
                         new BMessage('okay'));
     panel->AddChild(apply);
     ShowValues();

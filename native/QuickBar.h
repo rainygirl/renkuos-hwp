@@ -1,14 +1,15 @@
 #pragma once
 class QuickBar : public BView {
   float x = 12;
+  float rowScale;
   void Button(int icon, uint32 action, const char *name) {
-    AddChild(new ToolButton(BRect(x, 2, x + 36, 36), icon, name, action, name));
+    AddChild(new ToolButton(RowRect(rowScale, x, 2, x + 36, 36), icon, name, action, name));
     x += 40;
   }
   BTextControl *Field(const char *label, float width, float divider) {
     auto input =
-        new BTextControl(BRect(x, 5, x + width, 34), label, label, "", nullptr);
-    input->SetDivider(divider);
+        new BTextControl(RowRect(rowScale, x, 5, x + width, 34), label, label, "", nullptr);
+    input->SetDivider(std::min(Ui(divider), width * rowScale - Ui(40)));
     AddChild(input);
     x += width + 12;
     return input;
@@ -43,6 +44,7 @@ public:
       : BView(frame, "command", B_FOLLOW_LEFT_RIGHT | B_FOLLOW_TOP,
               B_WILL_DRAW),
         kind(op) {
+    rowScale = std::min(UiScale(), frame.Width() / 1010.f);
     SetViewColor(247, 249, 253);
     if (kind == 120 || kind == 121) {
       query = Field(label, 283, 82);
@@ -62,7 +64,7 @@ public:
           message->AddInt32("condition",index++);
           menu->AddItem(new BMenuItem(title,message));
         }
-        options = new BMenuField(BRect(x,5,x+148,34),"options",nullptr,menu,true);
+        options = new BMenuField(RowRect(rowScale, x,5,x+148,34),"options",nullptr,menu,true);
         options->SetDivider(0);
         AddChild(options);
         x += 156;
@@ -90,7 +92,7 @@ public:
     }
     Button(CancelIcon, 'qend', "닫기");
     status =
-        new BStringView(BRect(x + 6, 4, Bounds().right - 8, 34), "result", "");
+        new BStringView(RowRect(rowScale, x + 6, 4, Bounds().right / rowScale - 8, 34), "result", "");
     status->SetViewColor(ViewColor());
     AddChild(status);
   }

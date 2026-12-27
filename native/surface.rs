@@ -269,7 +269,9 @@ pub unsafe fn request(
         emit(ctx, &item)
     })?;
     if op.b & 1 != 0 || page != op.a {
-        let (pixels, meta) = layout::render(print, page, 150)?;
+        // The low bits select overlays. Geometry remains in document units.
+        let dpi = (op.b >> 16).clamp(150, 300);
+        let (pixels, meta) = layout::render(print, page, dpi)?;
         receive(
             ctx,
             pixels.as_ptr(),
@@ -287,6 +289,56 @@ pub unsafe fn request(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn retina_preview_preserves_hit_boxes() -> Result<()> {
+        #[derive(Default)]
+        struct Capture {
+            pixels: usize,
+            size: (u32, i32),
+            boxes: Vec<[u32; 5]>,
+        }
+        extern "C" fn bitmap(ctx: *mut u8, _: *const u8, len: usize, runs: *const Run,
+                             count: usize, _: i32) {
+            if count > 0 {
+                let out = unsafe { &mut *ctx.cast::<Capture>() };
+                let meta = unsafe { &*runs };
+                out.size = (meta.offset, meta.size);
+                out.pixels = len;
+            }
+        }
+        extern "C" fn marker(ctx: *mut u8, item: *const Action) {
+            let out = unsafe { &mut *ctx.cast::<Capture>() };
+            let a = unsafe { &*item };
+            if (30..=43).contains(&a.kind) {
+                out.boxes.push([a.kind, a.para, a.index, a.cell, a.a]);
+            }
+        }
+        let preview = |percent: u32| -> Result<Capture> {
+            let doc = load(include_bytes!("../tests/inline.hwpx"))?;
+            let op = Action {
+                kind: 22,
+                index: 6,
+                b: (percent << 16) | 1,
+                ..Default::default()
+            };
+            let mut out = Capture::default();
+            unsafe {
+                request(doc, 0, op, true, (&mut out as *mut Capture).cast(), bitmap, marker)?;
+            }
+            assert_eq!(out.pixels, out.size.0 as usize * out.size.1 as usize * 4);
+            assert!(out.boxes.iter().any(|item| item[0] == 30));
+            Ok(out)
+        };
+        let base = preview(0)?;
+        for scale in [150, 225, 300] {
+            let hi = preview(scale)?;
+            assert_eq!(hi.boxes, base.boxes);
+            assert!((hi.size.0 as f32 - base.size.0 as f32 * scale as f32 / 150.).abs() < 2.);
+            assert!((hi.size.1 as f32 - base.size.1 as f32 * scale as f32 / 150.).abs() < 2.);
+        }
+        Ok(())
+    }
+
     #[test]
     fn inline_edit() {
         let mut core = load(include_bytes!("../tests/inline.hwpx")).unwrap();

@@ -1168,19 +1168,24 @@ mod tests {
 
 // Rasterize the local toolbar once per window, in Haiku B_RGBA32 order.
 #[no_mangle]
-pub unsafe extern "C" fn hwp_toolbar(dest: *mut u8, len: usize) -> bool {
+pub unsafe extern "C" fn hwp_toolbar(dest: *mut u8, len: usize, cell: u32) -> bool {
     let Ok(tree) = usvg::Tree::from_str(include_str!("toolbar.svg"), &usvg::Options::default())
     else {
         return false;
     };
     let size = tree.size().to_int_size();
-    if len != size.width() as usize * size.height() as usize * 4 || dest.is_null() {
+    if !(16..=72).contains(&cell) || size.height() != 24 {
         return false;
     }
-    let Some(mut pix) = tiny_skia::Pixmap::new(size.width(), size.height()) else {
+    let width = size.width() / 24 * cell;
+    if len != (width * cell * 4) as usize || dest.is_null() {
+        return false;
+    }
+    let Some(mut pix) = tiny_skia::Pixmap::new(width, cell) else {
         return false;
     };
-    resvg::render(&tree, tiny_skia::Transform::identity(), &mut pix.as_mut());
+    let scale = cell as f32 / 24.;
+    resvg::render(&tree, tiny_skia::Transform::from_scale(scale, scale), &mut pix.as_mut());
     for (pixel, out) in pix
         .pixels()
         .iter()
@@ -1194,15 +1199,18 @@ pub unsafe extern "C" fn hwp_toolbar(dest: *mut u8, len: usize) -> bool {
 
 #[test]
 fn toolbar_cells() {
-    let mut pixels = vec![0u8; 45 * 24 * 24 * 4];
-    assert!(unsafe { hwp_toolbar(pixels.as_mut_ptr(), pixels.len()) });
-    for icon in 0..45 {
-        let count = pixels
-            .chunks_exact(45 * 24 * 4)
-            .flat_map(|row| row[icon * 96..(icon + 1) * 96].chunks_exact(4))
-            .filter(|p| p[3] > 100)
-            .count();
-        assert!(count > 24, "icon {icon} appears empty");
+    for side in [24usize, 36, 48] {
+        let stride = side * 4;
+        let mut pixels = vec![0u8; 45 * stride * side];
+        assert!(unsafe { hwp_toolbar(pixels.as_mut_ptr(), pixels.len(), side as u32) });
+        for icon in 0..45 {
+            let count = pixels
+                .chunks_exact(45 * stride)
+                .flat_map(|row| row[icon * stride..(icon + 1) * stride].chunks_exact(4))
+                .filter(|p| p[3] > 100)
+                .count();
+            assert!(count > side, "icon {icon} appears empty at {side}px");
+        }
     }
 }
 

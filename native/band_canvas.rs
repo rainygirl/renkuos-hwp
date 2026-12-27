@@ -55,7 +55,8 @@ pub fn render(
         }
     }
     // Paint with the very same renderer and page transform used by body editing.
-    let (pixels, meta) = layout::render(&core, page, 150)?;
+    // Keep the original 150% logical coordinates for inline field hit testing.
+    let (pixels, meta) = layout::render(&core, page, op.cell.clamp(150, 300))?;
     let dot = |v: f64| (v * 1.5).round() as u32;
     let mut offset = 0;
     let mut pic = 0;

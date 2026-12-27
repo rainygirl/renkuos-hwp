@@ -24,6 +24,12 @@ class Page : public BView {
   }
   vector<Entry> marks;
   bool reveal = false, selecting = false;
+  // Bitmap density is independent of fit-to-window and print geometry.
+  float density = 1.5f;
+  // A narrow Retina window should still show the beginning of each line.
+  float EditZoom() const {
+    return 1.5f * std::clamp(Bounds().Width() / 1216.f, 1.f, UiScale());
+  }
   float zoom = 1.5f;
   BPoint offset{0, 10000}, last;
   bool dragging = false;
@@ -557,7 +563,7 @@ public:
   void EndScroll() {
     if (pendingPage == index && bitmap) {
       float dy =
-          zoom ? std::max(0.f, (bitmap->Bounds().Height() * zoom / 1.5f -
+          zoom ? std::max(0.f, (bitmap->Bounds().Height() * zoom / density -
                                 Bounds().Height() + (showRuler ? rail : 0)) /
                                        2 +
                                    12)
@@ -569,6 +575,7 @@ public:
     Invalidate();
   }
   BandCanvas *band = nullptr;
+  int RasterPercent() const { return int(Ui(150)); }
   bool showRuler = true;
   int pages = 1, index = 0;
   Page(BRect r)
@@ -592,14 +599,33 @@ public:
     }
     return Accept(j, number, scale, error);
   }
+  // Large custom sheets can exceed the bitmap budget at Retina density.
+  // Retry the preview at 150%, keeping print size and hit testing unchanged.
+  bool Preview(Job &j) {
+    bool bandPreview = j.op.kind == 34;
+    if (bandPreview)
+      j.op.cell = RasterPercent();
+    else
+      j.op.b |= uint32(RasterPercent()) << 16;
+    if (j.Execute())
+      return true;
+    if (RasterPercent() == 150 || j.output != "지면 크기 한도 초과")
+      return false;
+    j.items.clear();
+    if (bandPreview)
+      j.op.cell = 150;
+    else
+      j.op.b = (j.op.b & 0xffff) | (150u << 16);
+    return j.Execute();
+  }
   bool Frame(Job &j, bool follow, string &error) {
     int number = j.sections - 1;
     if (number != index)
-      offset = {0, 10000};
+      offset = {10000, 10000};
     reveal = follow;
     marks = std::move(j.items);
     Invalidate();
-    return j.output.empty() || Accept(j, number, 150, error);
+    return j.output.empty() || Accept(j, number, j.op.b >> 16, error);
   }
   bool Accept(Job &j, int number, int scale, string &error) {
     const auto meta = j.styles.at(0);
@@ -615,7 +641,8 @@ public:
     }
     memcpy(image->Bits(), j.output.data(), j.output.size());
     bitmap = std::move(image);
-    if (scale == 150)
+    density = scale / 100.f;
+    if (scale == RasterPercent() && !IsPrinting())
       Downsample();
     else
       thumbnail.reset();
@@ -633,10 +660,13 @@ public:
     BRect b = Bounds();
     int inset = showRuler ? rail : 0;
     b.left = b.top = inset;
-    float z = zoom ? zoom / 1.5f
+    if (zoom) zoom = EditZoom();
+    float magnification = zoom ? zoom / density
                    : std::min((b.Width() - 24) / src.Width(),
                               (b.Height() - 24) / src.Height());
-    float w = z * src.Width(), h = z * src.Height();
+    float w = magnification * src.Width(), h = magnification * src.Height();
+    // Inline band coordinates are expressed at the original 150% zoom.
+    float z = magnification * density / 1.5f;
     float dx = std::max(0.f, (w - b.Width()) / 2 + 12),
           dy = std::max(0.f, (h - b.Height()) / 2 + 12);
     offset.x = std::clamp(offset.x, -dx, dx);
@@ -664,7 +694,7 @@ public:
     SyncBars(dx, dy, b);
     drawn = dest;
     pixelRatio = 100.f / (1.5f * z);
-    auto display = thumbnail && z < 0.47f ? thumbnail.get() : bitmap.get();
+    auto display = thumbnail && magnification < 0.47f ? thumbnail.get() : bitmap.get();
     DrawBitmap(display, display->Bounds(), dest, B_FILTER_BITMAP_BILINEAR);
     if (band) {
       auto body = BodyArea();
@@ -720,7 +750,7 @@ public:
     }
     PushState();
     SetDrawingMode(B_OP_OVER);
-    SetFontSize(std::clamp(1500.f / pixelRatio, 9.f, 14.f));
+    SetFontSize(std::clamp(1500.f / pixelRatio, Ui(9), Ui(14)));
     float priorY = -100, priorX = 0;
     for (auto &e : marks) {
       auto a = e.op;
@@ -752,7 +782,7 @@ public:
         x += 2;
       }
       DrawString(e.label.c_str(),
-                 BPoint(x, y + std::clamp(a.a / pixelRatio * .82f, 9.f, 16.f)));
+                 BPoint(x, y + std::clamp(a.a / pixelRatio * .82f, Ui(9), Ui(16))));
     }
     PopState();
     DrawBlock();
@@ -798,14 +828,14 @@ public:
     block = {};
     entire = {};
     pendingPage = -1;
-    zoom = 1.5f;
-    offset = {0, 10000};
+    zoom = EditZoom();
+    offset = {10000, 10000};
     marks.clear();
   }
   bool IsFit() const { return zoom == 0; }
   void Toggle() {
-    zoom = zoom ? 0 : 1.5f;
-    offset = {0, band && !band->header ? -10000.f : 10000.f};
+    zoom = zoom ? 0 : EditZoom();
+    offset = {10000, band && !band->header ? -10000.f : 10000.f};
     reveal = !band;
     Invalidate();
   }
@@ -1033,7 +1063,7 @@ public:
     int first = std::max(1, int(job.FirstPage())),
         lastPage = std::min(pages, int(job.LastPage()));
     if (lastPage < first) {
-      Render(bytes, original, 150, error);
+      Render(bytes, original, RasterPercent(), error);
       Alert("인쇄할 쪽 범위를 확인하세요.");
       return;
     }
@@ -1063,6 +1093,6 @@ public:
       job.CancelJob();
     if (!error.empty())
       Alert(error);
-    Render(bytes, original, 150, error);
+    Render(bytes, original, RasterPercent(), error);
   }
 };

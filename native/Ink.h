@@ -16,7 +16,7 @@ class ColorGrid : public BView {
       0x0066cc, 0x0000cc, 0x6600cc, 0xcc00cc, 0xcc0066, 0x999999, 0x000000};
   BRect Swatch(int i) const {
     float x = (i % 7) * 31 + 3, y = (i / 7) * 27 + 3;
-    return BRect(x, y, x + 25, y + 21);
+    return UiRect(x, y, x + 25, y + 21);
   }
   int Hit(BPoint p) const {
     for (int i = 0; i < 42; i++)
@@ -27,7 +27,7 @@ class ColorGrid : public BView {
 
 public:
   ColorGrid(uint32 color)
-      : BView(BRect(10, 9, 227, 171), "팔레트", B_FOLLOW_NONE, B_WILL_DRAW),
+      : BView(UiRect(10, 9, 227, 171), "팔레트", B_FOLLOW_NONE, B_WILL_DRAW),
         chosen(color) {
     SetViewColor(247, 249, 253);
   }
@@ -74,7 +74,7 @@ class ColorWindow : public BWindow {
 
 public:
   ColorWindow(BWindow *w, BPoint pt, int32 command, uint32 color)
-      : BWindow(BRect(pt.x, pt.y, pt.x + 237, pt.y + 253),
+      : BWindow(BRect(pt.x, pt.y, pt.x + Ui(237), pt.y + Ui(253)),
                 command == 18 ? "글자색" : "형광펜", B_TITLED_WINDOW_LOOK,
                 B_MODAL_SUBSET_WINDOW_FEEL,
                 B_NOT_ZOOMABLE | B_NOT_RESIZABLE | B_CLOSE_ON_ESCAPE),
@@ -87,16 +87,16 @@ public:
     bg->AddChild(new ColorGrid(color));
     char text[12];
     snprintf(text, sizeof text, "#%06X", color & 0xffffff);
-    hex = new BTextControl(BRect(12, 178, 149, 207), "RGB", "RGB", text,
+    hex = new BTextControl(UiRect(12, 178, 149, 207), "RGB", "RGB", text,
                            new BMessage('hexv'));
-    hex->SetDivider(36);
+    hex->SetDivider(Ui(36));
     bg->AddChild(hex);
-    bg->AddChild(new BButton(BRect(159, 178, 226, 207), "apply", "적용",
+    bg->AddChild(new BButton(UiRect(159, 178, 226, 207), "apply", "적용",
                              new BMessage('hexv')));
-    bg->AddChild(new BButton(BRect(12, 215, 149, 244), "reset",
+    bg->AddChild(new BButton(UiRect(12, 215, 149, 244), "reset",
                              op == 18 ? "기본색 (검정)" : "색 없음",
                              new BMessage('none')));
-    bg->AddChild(new BButton(BRect(159, 215, 226, 244), "close", "취소",
+    bg->AddChild(new BButton(UiRect(159, 215, 226, 244), "close", "취소",
                              new BMessage(B_QUIT_REQUESTED)));
   }
   void MessageReceived(BMessage *m) override {
@@ -157,7 +157,7 @@ public:
     }
   }
   void MouseDown(BPoint p) override {
-    if (op == 18 || (op == 19 && p.x >= 33)) {
+    if (op == 18 || (op == 19 && p.x >= Bounds().Width() * 33 / 51)) {
       BPoint pt(0, Bounds().bottom + 32);
       ConvertToScreen(&pt);
       (new ColorWindow(Window(), pt, op, color < 0 ? 0 : color))->Show();
@@ -178,6 +178,9 @@ public:
     }
     SetHighColor(lit ? rgb_color{21, 87, 193, 255}
                      : rgb_color{42, 62, 92, 255});
+    float s = std::min(UiScale(), Bounds().Width() / (op < 20 ? 51.f : 34.f));
+    SetOrigin(0, roundf((Bounds().Height() - 29 * s) / 2));
+    SetScale(s);
     if (op == 19) {
       BPoint pts[] = {BPoint(9, 17), BPoint(20, 5), BPoint(26, 11),
                       BPoint(15, 20), BPoint(9, 20)};

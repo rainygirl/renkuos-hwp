@@ -34,3 +34,20 @@ sh tools/make-hpkg.sh x86
 ```
 
 dist에 생성되는 로컬 패키지에는 배포 저장소의 파일 속성 처리 및 서명 단계가 포함되지 않습니다.
+
+## R Retina 화면 검증
+
+RenkuHWP는 실행 시 RenkuOS의 기본 글꼴 크기에서 화면 배율을 읽습니다. R Retina의 Preferences → Screen → UI scale에서 배율을 바꾼 뒤 RenkuHWP를 다시 실행하세요. 다른 배율에서도 문서의 글자 크기와 용지 치수는 그대로 유지됩니다.
+
+| 화면 배율 | 기본 글꼴 | 툴바 SVG 한 칸 | QEMU 확인 해상도 |
+| --- | --- | --- | --- |
+| 100% | 12pt | 24px | 1440×900 |
+| 150% | 18pt | 36px | 1920×1080 |
+| 200% | 24pt | 48px | 1280×800, 1440×900, 2560×1440, 2560×1600 |
+
+[200% 실행 화면](screenshots/retina-200.png)과 비교할 때는 글꼴명, 크기 입력란, 줄간격과 상태 표시줄을 먼저 확인합니다. 창이 좁으면 툴바의 글꼴·줄간격 설명과 하단의 긴 도움말을 생략합니다. 표 안을 클릭하면 해당 셀에 선택 테두리가 나타나야 합니다. 본문을 선택해 글자 크기를 바꾼 뒤에도 선택 영역과 커서가 글자 위치에 맞아야 합니다.
+
+```sh
+cargo test --locked --ignore-rust-version toolbar_cells
+cargo test --locked --ignore-rust-version retina_preview_preserves_hit_boxes
+```

@@ -64,12 +64,14 @@ public:
 
 class ObjectTools : public BView {
   float x = 12;
+  float rowScale;
   void Tool(int icon, uint32 action, const char *name) {
-    AddChild(new ToolButton(BRect(x, 2, x + 36, 36), icon, name, action, name));
+    AddChild(new ToolButton(RowRect(rowScale, x, 2, x + 36, 36), icon, name, action, name));
     x += 40;
   }
   void Label(const char *text, float width) {
-    auto label = new BStringView(BRect(x, 4, x + width - 3, 34), text, text);
+    auto label = new BStringView(RowRect(rowScale, x, 4, x + width - 3, 34), text, text);
+    label->SetFontSize(12 * rowScale);
     label->SetViewColor(ViewColor());
     AddChild(label);
     x += width;
@@ -78,7 +80,7 @@ class ObjectTools : public BView {
     Label(name, 74);
     char s[32];
     snprintf(s, sizeof s, "%.5g", value);
-    auto t = new BTextControl(BRect(x, 6, x + 77, 34), name, "", s,
+    auto t = new BTextControl(RowRect(rowScale, x, 6, x + 77, 34), name, "", s,
                               new BMessage(Apply));
     t->SetDivider(0);
     AddChild(t);
@@ -87,12 +89,13 @@ class ObjectTools : public BView {
   }
 
 public:
+  float RowScale() const { return rowScale; }
   BStringView *hint = nullptr;
   BTextControl *width = nullptr, *height = nullptr;
   BTextControl *rows = nullptr, *cols = nullptr;
   BTextControl *Count(const char *name, const char *value) {
     Label(name, 26);
-    auto t = new BTextControl(BRect(x, 6, x + 45, 34), name, "", value,
+    auto t = new BTextControl(RowRect(rowScale, x, 6, x + 45, 34), name, "", value,
                               new BMessage(SplitCells));
     t->SetDivider(0);
     t->SetToolTip("셀 나누기  ·  줄과 칸 수를 입력한 뒤 Enter");
@@ -104,6 +107,7 @@ public:
       : BView(frame, "개체 도구", B_FOLLOW_LEFT_RIGHT | B_FOLLOW_TOP,
               B_WILL_DRAW) {
     SetViewColor(247, 249, 253);
+    rowScale = std::min(UiScale(), frame.Width() / 1010.f);
     if (a.kind == 66) {
       Label((std::to_string(a.a) + "개 선택").c_str(), 88);
       Tool(TrashIcon, Remove, "선택한 개체 삭제");
@@ -156,7 +160,7 @@ public:
     Tool(FinishIcon, 'oend', "본문으로 돌아가기");
     x += 20;
     if (a.kind == 5 || a.kind == 15) {
-      hint = new BStringView(BRect(x, 4, x + 460, 34), "수식 안내",
+      hint = new BStringView(RowRect(rowScale, x, 4, x + 460, 34), "수식 안내",
                              "수식 요소 클릭     Enter  적용     Esc  취소");
       hint->SetViewColor(ViewColor());
       AddChild(hint);

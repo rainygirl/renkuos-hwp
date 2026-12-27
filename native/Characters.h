@@ -12,6 +12,10 @@ extern "C" uint32 renku_character(uint32, uint32);
 // The picker posts a single insertion to the original editor. It never
 // modifies the clipboard or retains a pointer to the document.
 class CharacterPicker : public BWindow {
+  static float PickerScale() { return PanelScale(758, 654); }
+  static BRect PickerRect(float l, float t, float r, float b) {
+    return ScaledRect(PickerScale(), l, t, r, b);
+  }
   static constexpr int columns = 16, rows = 11, cellSize = 29,
                        capacity = columns * rows;
   BMessenger receiver;
@@ -522,7 +526,7 @@ class CharacterPicker : public BWindow {
     CharacterPicker *owner;
   public:
     GridBar(CharacterPicker *p)
-        : BScrollBar(BRect(719, 52, 734, 371), "문자 이동", nullptr, 0, 1,
+        : BScrollBar(PickerRect(719, 52, 734, 371), "문자 이동", nullptr, 0, 1,
                      B_VERTICAL), owner(p) {}
     void ValueChanged(float value) override {
       owner->firstRow = int(value);
@@ -537,12 +541,14 @@ class CharacterPicker : public BWindow {
   class Recent : public BView {
     CharacterPicker *owner;
   public:
-    Recent(CharacterPicker *p) : BView(BRect(254, 379, 734, 410),
+    Recent(CharacterPicker *p) : BView(PickerRect(254, 379, 734, 410),
           "최근 사용한 문자", B_FOLLOW_NONE, B_WILL_DRAW | B_NAVIGABLE), owner(p) {
       SetViewColor(255,255,255);
       SetToolTip("최근 사용한 문자 선택");
     }
     void Draw(BRect) override {
+      PushState();
+      SetScale(Bounds().Width() / 480);
       auto &v = owner->groups[1];
       BFont font(be_plain_font);
       font.SetFamilyAndStyle("HCR Batang", nullptr);
@@ -560,9 +566,10 @@ class CharacterPicker : public BWindow {
         SetFont(&face);
         if (!owner->PaintHFT(this,text,BRect(i*30,0,i*30+29,29),16)) DrawString(text.c_str(), BPoint(i*30+(30-StringWidth(text.c_str()))/2,22));
       }
+      PopState();
     }
     void MouseDown(BPoint p) override {
-      int i = int(p.x)/30;
+      int i = int(p.x * 16 / Bounds().Width());
       if (i >= 0 && i < int(owner->groups[1].size()))
         owner->Append(owner->groups[1][i]);
     }
@@ -579,12 +586,14 @@ class CharacterPicker : public BWindow {
 
   public:
     Grid(CharacterPicker *window)
-        : BView(BRect(254, 52, 254 + columns * cellSize, 52 + rows * cellSize),
+        : BView(PickerRect(254, 52, 254 + columns * cellSize, 52 + rows * cellSize),
                 "문자 선택", B_FOLLOW_NONE, B_WILL_DRAW | B_NAVIGABLE),
           owner(window) {
       SetViewColor(255, 255, 255);
     }
     void Draw(BRect) override {
+      PushState();
+      SetScale(Bounds().Width() / (columns * cellSize));
       BFont font(be_plain_font);
       font.SetSize(17);
       SetFont(&font);
@@ -654,8 +663,11 @@ class CharacterPicker : public BWindow {
         SetHighColor(255,255,255);
         if (!owner->PaintHFT(this,zoomText,zoom,56)) DrawString(zoomText.c_str(), BPoint(zoom.left+(66-StringWidth(zoomText.c_str()))/2,zoom.top+49));
       }
+      PopState();
     }
     void MouseDown(BPoint p) override {
+      p.x *= columns * cellSize / Bounds().Width();
+      p.y *= rows * cellSize / Bounds().Height();
       if (p.x >= columns*cellSize || p.y >= rows*cellSize) return;
       int i = int(p.y) / cellSize * columns + int(p.x) / cellSize +
               owner->firstRow * columns;
@@ -813,7 +825,7 @@ class CharacterPicker : public BWindow {
     BFont base(be_plain_font);
     if (base.SetFamilyAndStyle("HCR Batang", nullptr) != B_OK)
       base.SetFamilyAndStyle("함초롬바탕", nullptr);
-    base.SetSize(17);
+    base.SetSize(17 * PickerScale());
     auto view = input->TextView();
     bool explicitFace = ApplyFace(base);
     view->SetFontAndColor(0, view->TextLength(), &base);
@@ -839,7 +851,7 @@ class CharacterPicker : public BWindow {
 
 public:
   CharacterPicker(BWindow *target, int32 dest, vector<string> names)
-      : BWindow(BRect(0, 0, 758, 654), "문자표", B_MODAL_WINDOW_LOOK,
+      : BWindow(PickerRect(0, 0, 758, 654), "문자표", B_MODAL_WINDOW_LOOK,
                 B_MODAL_APP_WINDOW_FEEL,
                 B_NOT_RESIZABLE | B_NOT_ZOOMABLE | B_CLOSE_ON_ESCAPE),
         receiver(target), destination(dest), faces(std::move(names)) {
@@ -871,17 +883,17 @@ public:
                             "한/글(HNC) 문자표", "완성형(KS) 문자표"};
     for (int i = 0; i < 4; i++) {
       float x = 16 + 182 * i;
-      tabs[i] = new BButton(BRect(x, 12, x + 174, 44), labels[i], labels[i],
+      tabs[i] = new BButton(PickerRect(x, 12, x + 174, 44), labels[i], labels[i],
                             new BMessage('tab0' + i));
       base->AddChild(tabs[i]);
     }
     auto pane =
-        new BView(BRect(0, 48, 758, 654), "내용", B_FOLLOW_ALL, B_WILL_DRAW);
+        new BView(PickerRect(0, 48, 758, 654), "내용", B_FOLLOW_ALL, B_WILL_DRAW);
     pane->SetViewColor(246, 248, 251);
     base->AddChild(pane);
-    search = new BTextControl(BRect(16, 12, 238, 40), "areaName", "영역 찾기",
+    search = new BTextControl(PickerRect(16, 12, 238, 40), "areaName", "영역 찾기",
                               "", new BMessage('find'));
-    search->SetDivider(68);
+    search->SetDivider(68 * PickerScale());
     pane->AddChild(search);
     auto fonts = new BPopUpMenu("문자표 글꼴");
     for (int32 i = -1; i < int32(faces.size()); ++i) {
@@ -891,14 +903,14 @@ public:
       fonts->AddItem(item);
       if (i < 0) item->SetMarked(true);
     }
-    auto family = new BMenuField(BRect(254,12,435,40),"pickerFont",nullptr,fonts,true);
+    auto family = new BMenuField(PickerRect(254,12,435,40),"pickerFont",nullptr,fonts,true);
     family->SetDivider(0);
     family->SetToolTip(dest ? "미리 보기 글꼴" : "문자표와 본문·표 셀에 넣을 글꼴");
     pane->AddChild(family);
-    status = new BStringView(BRect(440, 12, 734, 40), "page", "");
+    status = new BStringView(PickerRect(440, 12, 734, 40), "page", "");
     status->SetAlignment(B_ALIGN_RIGHT);
     pane->AddChild(status);
-    list = new BListView(BRect(16, 52, 221, 372), "영역",
+    list = new BListView(PickerRect(16, 52, 221, 372), "영역",
                          B_SINGLE_SELECTION_LIST, B_FOLLOW_NONE);
     pane->AddChild(
         new BScrollView("목록", list, B_FOLLOW_NONE, 0, false, true));
@@ -912,39 +924,39 @@ public:
     pane->AddChild(bar);
     recent = new Recent(this);
     pane->AddChild(recent);
-    pane->AddChild(new BStringView(BRect(16,380,238,409),"최근","최근 사용한 문자"));
-    magnify = new BCheckBox(BRect(16,420,232,449),"zoom","선택 문자 확대",new BMessage('zoom'));
-    extras = new BCheckBox(BRect(16,463,235,493),"extra","추가 영역 보기",new BMessage('more'));
+    pane->AddChild(new BStringView(PickerRect(16,380,238,409),"최근","최근 사용한 문자"));
+    magnify = new BCheckBox(PickerRect(16,420,232,449),"zoom","선택 문자 확대",new BMessage('zoom'));
+    extras = new BCheckBox(PickerRect(16,463,235,493),"extra","추가 영역 보기",new BMessage('more'));
     pane->AddChild(magnify);
     pane->AddChild(extras);
     auto button = [&](float x, float y, float w, const char *name,
                       uint32 what) {
-      auto b = new BButton(BRect(x + 60, y, x + w + 60, y + 30), name, name,
+      auto b = new BButton(PickerRect(x + 60, y, x + w + 60, y + 30), name, name,
                            new BMessage(what));
       pane->AddChild(b);
       return b;
     };
-    code = new BTextControl(BRect(254, 420, 374, 450), "code", "U+", "",
+    code = new BTextControl(PickerRect(254, 420, 374, 450), "code", "U+", "",
                             new BMessage('goto'));
-    code->SetDivider(39);
+    code->SetDivider(39 * PickerScale());
     pane->AddChild(code);
     button(321, 420, 62, "이동", 'goto');
     star = button(391, 420, 88, "☆ 등록", 'star');
     button(490, 420, 84, "이전", 'back');
     button(585, 420, 89, "다음", 'next');
-    input = new BTextControl(BRect(16, 505, 734, 535), "input", "입력 문자", "",
+    input = new BTextControl(PickerRect(16, 505, 734, 535), "input", "입력 문자", "",
                              new BMessage('pick'));
-    input->SetDivider(89);
+    input->SetDivider(89 * PickerScale());
     pane->AddChild(input);
     BFont preview(be_plain_font);
     if (preview.SetFamilyAndStyle("HCR Batang", nullptr) != B_OK)
       preview.SetFamilyAndStyle("함초롬바탕", nullptr);
-    preview.SetSize(17);
+    preview.SetSize(17 * PickerScale());
     input->TextView()->SetStylable(true);
     input->TextView()->SetFontAndColor(&preview);
-    areaName = new BTextControl(BRect(16, 550, 228, 580), "custom",
+    areaName = new BTextControl(PickerRect(16, 550, 228, 580), "custom",
                                 "사용자 영역", "", new BMessage('uadd'));
-    areaName->SetDivider(80);
+    areaName->SetDivider(80 * PickerScale());
     pane->AddChild(areaName);
     button(176, 550, 90, "영역에 등록", 'uadd');
     removeChar = button(272, 550, 92, "등록 해제", 'udel');
@@ -983,6 +995,7 @@ public:
     extras->SetToolTip("옛한글 조합형과 추가 유니코드 영역 표시");
     Switch(LoadLayout());
     CenterIn(target->Frame());
+    MoveOnScreen();
   }
   bool QuitRequested() override {
     SaveLayout();

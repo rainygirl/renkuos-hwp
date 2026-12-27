@@ -48,9 +48,12 @@ public:
     }
     SetHighColor(lit ? rgb_color{21, 87, 193, 255}
                      : rgb_color{66, 87, 115, 255});
-    float start = floorf((Bounds().Width() - 15) / 2);
+    const float scale = std::min(UiScale(), (Bounds().Width() - 3) / 16);
+    float wButton = Bounds().Width(), hButton = Bounds().Height();
+    SetScale(scale);
+    float start = floorf((wButton / scale - 15) / 2);
     for (int row = 0; row < 4; row++) {
-      float y = 8 + row * 4;
+      float y = (hButton / scale - 14) / 2 + row * 4;
       if (type >= 4 && (type == 4 || row != 3)) {
         for (int j = 0; j < 3; ++j)
           FillRect(BRect(start + 6 * j, y, start + 3 + 6 * j, y + 1));
@@ -87,8 +90,9 @@ public:
     SetHighColor(181, 198, 221);
     StrokeRoundRect(Bounds(), 2, 2);
     SetHighColor(42, 78, 123);
-    float base = down ? 4 : 9;
-    FillTriangle(BPoint(9, base), BPoint(19, base), BPoint(14, 13 - base));
+    float x = Bounds().Width() / 2, y = Bounds().Height() / 2;
+    float h = down ? -Ui(2) : Ui(2);
+    FillTriangle(BPoint(x - Ui(4), y + h), BPoint(x + Ui(4), y + h), BPoint(x, y - h));
   }
 };
 class FormatBar : public BView {
@@ -97,12 +101,59 @@ class FormatBar : public BView {
   InkButton *inks[4];
   int32 ink[4] = {0, 0xffffff, 0, 0};
   int32 gap = 0;
+  BMenuField *sizeList, *gapMenu;
+  SpacingArrow *arrows[2];
+  bool labels = true;
+  float spacingLeft = 0;
   void Arrange() {
-    float dx = std::min(54.f, (Bounds().Width() - 787) / 6);
-    for (int i = 0; i < 6; i++) {
-      buttons[i]->MoveTo(570 + floorf(i * dx), 4);
-      buttons[i]->ResizeTo(floorf(dx) - 3, 29);
+    const float width = Bounds().Width();
+    // Keep native text fields at system font height even on narrow windows.
+    // Collapse labels before reducing icon spacing.
+    labels = width >= Ui(940);
+    float s = std::min(UiScale(), width / (labels ? 982.f : 890.f));
+    float start = labels ? Ui(46) : 7;
+    float end = width - 7;
+    const float h = Ui(29), top = Ui(5);
+    auto place = [&](BView *v, float x, float w, float y, float height) {
+      // A native text/menu field sizes its own inner view at attachment.
+      if (dynamic_cast<BTextControl *>(v) || dynamic_cast<BMenuField *>(v)) {
+        float fieldHeight = v->Bounds().Height() + 1;
+        y += (height - fieldHeight) / 2;
+        height = fieldHeight;
+      }
+      v->MoveTo(roundf(x), roundf(y));
+      v->ResizeTo(roundf(w) - 1, roundf(height) - 1);
+      if (auto input = dynamic_cast<BTextControl *>(v))
+        input->SetDivider(0);
+    };
+    float menu = std::max(42.f * s, Ui(33));
+    float number = std::max(61.f * s, Ui(44));
+    float arrow = 28 * s;
+    place(arrows[0], end - arrow, arrow, top, h / 2 - 1);
+    place(arrows[1], end - arrow, arrow, top + h / 2 + 1, h / 2 - 1);
+    end -= arrow + 4;
+    place(gapMenu, end - menu, menu, top, h);
+    end -= menu;
+    place(spacing, end - number, number, top, h);
+    spacingLeft = end - number;
+    end = spacingLeft - (labels ? Ui(55) : 7);
+    float fontWidth = std::min(Ui(185), end - start - number - menu - 395 * s);
+    place(family, start, fontWidth, top, h);
+    start += fontWidth + 6 * s;
+    place(size, start, number, top, h);
+    start += number;
+    place(sizeList, start, menu, top, h);
+    start += menu + 9 * s;
+    for (int i = 0; i < 4; ++i) {
+      float w = (i < 2 ? 54 : 38) * s;
+      place(inks[i], start, w - 2, top, h);
+      start += w;
     }
+    start += 6 * s;
+    float dx = std::min(Ui(54), (end - start) / 6);
+    for (int i = 0; i < 6; ++i)
+      place(buttons[i], start + i * dx, dx - 2, top, h);
+    Invalidate();
   }
   BMenuField *family;
   BPopUpMenu *fonts, *sizes;
@@ -123,13 +174,13 @@ class FormatBar : public BView {
 
 public:
   FormatBar(float right)
-      : BView(BRect(0, 42, right, 80), "서식 도구",
+      : BView(BRect(0, Ui(42), right, Ui(81) - 1), "서식 도구",
               B_FOLLOW_LEFT_RIGHT | B_FOLLOW_TOP,
               B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE) {
     SetViewColor(247, 249, 253);
     fonts = new BPopUpMenu("글꼴");
     fonts->SetLabelFromMarked(false);
-    family = new BMenuField(BRect(46, 5, 219, 33), "font", nullptr, fonts, true,
+    family = new BMenuField(BRect(46, 5, 219, 5 + Ui(21) + 4), "font", nullptr, fonts, true,
                             B_FOLLOW_LEFT | B_FOLLOW_TOP);
     family->SetDivider(0);
     AddChild(family);
@@ -147,10 +198,10 @@ public:
       m->AddInt32("value", n * 100);
       sizes->AddItem(new BMenuItem(std::to_string(n).c_str(), m));
     }
-    auto menu = new BMenuField(BRect(301, 5, 350, 33), "sizes", nullptr, sizes,
+    sizeList = new BMenuField(BRect(301, 5, 350, 5 + Ui(21) + 4), "sizes", nullptr, sizes,
                                true, B_FOLLOW_LEFT | B_FOLLOW_TOP);
-    menu->SetDivider(0);
-    AddChild(menu);
+    sizeList->SetDivider(0);
+    AddChild(sizeList);
     inks[0] = new InkButton(368, 18, "글자색");
     inks[1] = new InkButton(422, 19, "형광펜 · 화살표로 색 선택 · Esc로 종료");
     inks[2] = new InkButton(477, 20, "밑줄");
@@ -171,12 +222,12 @@ public:
       m->AddInt32("value", n);
       gaps->AddItem(new BMenuItem((std::to_string(n) + "%").c_str(), m));
     }
-    auto gapMenu = new BMenuField(BRect(right - 89, 5, right - 45, 33),
+    gapMenu = new BMenuField(BRect(right - 89, 5, right - 45, 5 + Ui(21) + 4),
                                   "spacing list", nullptr, gaps, true, mode);
     gapMenu->SetDivider(0);
     AddChild(gapMenu);
-    AddChild(new SpacingArrow(right, false));
-    AddChild(new SpacingArrow(right, true));
+    AddChild(arrows[0] = new SpacingArrow(right, false));
+    AddChild(arrows[1] = new SpacingArrow(right, true));
     for (int n = 0; n < 6; n++) {
       buttons[n] = new AlignButton(537 + 76 * n, n);
       AddChild(buttons[n]);
@@ -239,6 +290,10 @@ public:
     fonts->AddItem(item);
     item->SetTarget(Window());
   }
+  void AllAttached() override {
+    BView::AllAttached();
+    Arrange();
+  }
   void AttachedToWindow() override {
     BView::AttachedToWindow();
     sizes->SetTargetForItems(Window());
@@ -249,14 +304,15 @@ public:
   }
   void Draw(BRect) override {
     SetHighColor(205, 216, 231);
-    StrokeLine(BPoint(0, 38), BPoint(Bounds().right, 38));
-    float right = Bounds().right;
-    for (float x : {359.f, 559.f, right - 211})
-      StrokeLine(BPoint(x, 7), BPoint(x, 31));
-    SetHighColor(52, 72, 96);
-    SetFontSize(12);
-    DrawString("글꼴", BPoint(17, 24));
-    DrawString("줄간격", BPoint(right - 196, 24));
+    StrokeLine(Bounds().LeftBottom(), Bounds().RightBottom());
+    for (float x : {inks[0]->Frame().left, buttons[0]->Frame().left})
+      StrokeLine(BPoint(x - 4, Ui(7)), BPoint(x - 4, Ui(31)));
+    if (labels) {
+      SetHighColor(52, 72, 96);
+      SetFontSize(Ui(12));
+      DrawString("글꼴", BPoint(Ui(12), Ui(24)));
+      DrawString("줄간격", BPoint(spacingLeft - Ui(46), Ui(24)));
+    }
   }
   int32 StepSize(int change) const {
     return std::clamp<int32>((currentSize > 0 ? currentSize : 1000) + change,

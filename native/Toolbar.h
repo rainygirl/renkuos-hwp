@@ -40,20 +40,20 @@ class Toolbar : public BView {
 
   ToolButton *buttons[count];
   void Arrange() {
-    float width = (Bounds().Width() - 16 - 6 * 9) / count;
-    float x = 8;
+    float width = (Bounds().Width() - Ui(70)) / count;
+    float x = Ui(8);
     for (int i = 0; i < count; ++i) {
       if (tools[i].divider)
-        x += 9;
-      buttons[i]->MoveTo(roundf(x), 3);
-      buttons[i]->ResizeTo(roundf(x + width) - roundf(x) - 2, 35);
+        x += Ui(9);
+      buttons[i]->MoveTo(roundf(x), Ui(3));
+      buttons[i]->ResizeTo(roundf(x + width) - roundf(x) - 2, Ui(36) - 1);
       x += width;
     }
   }
 
 public:
   Toolbar(float right)
-      : BView(BRect(0, 0, right, 41), "tools",
+      : BView(BRect(0, 0, right, Ui(42) - 1), "tools",
               B_FOLLOW_LEFT_RIGHT | B_FOLLOW_TOP,
               B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE) {
     SetViewColor(247, 249, 253);
@@ -77,9 +77,9 @@ public:
     SetHighColor(209, 219, 232);
     for (int i = 0; i < count; i++)
       if (tools[i].divider) {
-        float x = buttons[i]->Frame().left - 5;
-        StrokeLine(BPoint(x, 11), BPoint(x, 32));
+        float x = buttons[i]->Frame().left - Ui(5);
+        StrokeLine(BPoint(x, Ui(11)), BPoint(x, Ui(32)));
       }
-    StrokeLine(BPoint(0, 41), BPoint(Bounds().right, 41));
+    StrokeLine(Bounds().LeftBottom(), Bounds().RightBottom());
   }
 };

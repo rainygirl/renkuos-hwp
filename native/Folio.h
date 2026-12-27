@@ -22,13 +22,13 @@ protected:
       menu->AddItem(new BMenuItem(label.c_str(), new BMessage('pick')));
     auto field = new BMenuField(frame, title, title, menu, true);
     panel->AddChild(field);
-    field->SetDivider(divider);
+    field->SetDivider(Ui(divider));
     menu->SetTargetForItems(this);
     menu->ItemAt(selected)->SetMarked(true);
     return menu;
   }
   BButton *Button(float x, float y, const char *title, uint32 code) {
-    auto button = new BButton(BRect(x, y, x + 76, y + 28), title, title,
+    auto button = new BButton(UiRect(x, y, x + 76, y + 28), title, title,
                               new BMessage(code));
     panel->AddChild(button);
     return button;
@@ -40,12 +40,13 @@ struct BandResult {
 };
 class BandEditor : public BView {
   BView *panel = this;
+  float rowScale;
   Page *sheet;
   BWindow *owner;
   BButton *Icon(float x, int cell, const char *hint, uint32 code,
                 bool right = false, bool menu = false) {
     auto mode = right ? B_FOLLOW_RIGHT | B_FOLLOW_TOP : B_FOLLOW_NONE;
-    auto button = new ToolButton(BRect(x, 3, x + (menu ? 44 : 34), 34), cell,
+    auto button = new ToolButton(RowRect(rowScale, x, 3, x + (menu ? 44 : 34), 34), cell,
                                  hint, code, hint, mode, menu);
     AddChild(button);
     return button;
@@ -158,14 +159,14 @@ class BandEditor : public BView {
     j.op.value = data.data();
     j.op.len = data.size();
     j.hwpx = xml;
-    bool ok = j.Execute();
+    bool ok = sheet->Preview(j);
     string error;
     if (!ok) {
       hint->SetText(j.output.c_str());
       canvas->Present(j);
       return;
     }
-    if (!sheet->Accept(j, page, 150, error)) {
+    if (!sheet->Accept(j, page, j.op.cell, error)) {
       hint->SetText(error.c_str());
       return;
     }
@@ -208,17 +209,18 @@ public:
         filename(path.empty() ? "새 문서.hwp" : BPath(path.c_str()).Leaf()),
         result(output), page(view->index) {
     SetViewColor(247, 249, 253);
-    float w = Bounds().Width(), y = 5, tools = 5;
+    rowScale = std::min(UiScale(), Bounds().Width() / 1010.f);
+    float w = Bounds().Width() / rowScale, y = 5, tools = 5;
     auto menu = new BPopUpMenu("범위");
     for (auto label : {"양쪽", "짝수 쪽", "홀수 쪽"})
       menu->AddItem(new BMenuItem(label, new BMessage('pick')));
-    auto scopeField = new BMenuField(BRect(10, 6, 171, 35), "범위",
+    auto scopeField = new BMenuField(RowRect(rowScale, 10, 6, 171, 35), "범위",
                                      head ? "머리말" : "꼬리말", menu, true);
-    scopeField->SetDivider(58);
+    scopeField->SetDivider(Ui(58));
     AddChild(scopeField);
     menu->ItemAt(0)->SetMarked(true);
     range = menu;
-    hint = new BStringView(BRect(645, y, w - 166, y + 28), "selection", "");
+    hint = new BStringView(RowRect(rowScale, 645, y, w - 166, y + 28), "selection", "");
     panel->AddChild(hint);
     hint->SetResizingMode(B_FOLLOW_LEFT_RIGHT | B_FOLLOW_TOP);
     hint->SetHighColor(27, 88, 159);
@@ -227,16 +229,16 @@ public:
     Icon(w - 94, CancelIcon, "변경 취소", 'bcxl', true);
     Icon(w - 48, FinishIcon, "편집 끝내고 본문으로  (Esc)", 'band', true);
     Icon(192, PictureIcon, "그림 넣기 또는 선택한 그림 교체", 'bpic');
-    width = new BTextControl(BRect(238, tools + 1, 322, tools + 30), "width",
+    width = new BTextControl(RowRect(rowScale, 238, tools + 1, 322, tools + 30), "width",
                              "폭", "14", nullptr);
-    width->SetDivider(24);
+    width->SetDivider(Ui(24));
     panel->AddChild(width);
-    height = new BTextControl(BRect(332, tools + 1, 433, tools + 30), "height",
+    height = new BTextControl(RowRect(rowScale, 332, tools + 1, 433, tools + 30), "height",
                               "높이", "7", nullptr);
-    height->SetDivider(36);
+    height->SetDivider(Ui(36));
     panel->AddChild(height);
     panel->AddChild(
-        new BStringView(BRect(438, tools, 467, tools + 27), "unit", "mm"));
+        new BStringView(RowRect(rowScale, 438, tools, 467, tools + 27), "unit", "mm"));
     resize = Icon(474, ResizeIcon, "선택한 그림에 폭과 높이 적용", 'bsiz');
     Icon(533, FieldIcon, "필드 넣기 또는 변경", 'bfld', false, true);
     eraseSelection = Icon(592, EraserIcon, "선택한 내용만 지우기", 'bdel');
@@ -266,9 +268,9 @@ public:
   void Pulse() override { canvas->Pulse(); }
   void Draw(BRect) override {
     SetHighColor(205, 216, 231);
-    for (float x : {181.f, 520.f, 637.f, Bounds().right - 103})
-      StrokeLine(BPoint(x, 7), BPoint(x, 31));
-    StrokeLine(BPoint(0, 38), BPoint(Bounds().right, 38));
+    for (float x : {181.f, 520.f, 637.f, Bounds().right / rowScale - 103})
+      StrokeLine(BPoint(x * rowScale, Ui(7)), BPoint(x * rowScale, Ui(31)));
+    StrokeLine(Bounds().LeftBottom(), Bounds().RightBottom());
   }
   void MessageReceived(BMessage *m) override {
     switch (m->what) {
@@ -396,43 +398,43 @@ class NumberPanel : public FolioPanel {
                           : p == 3 || p == 6 || p == 7 || p == 8
                               ? B_ALIGN_RIGHT
                               : B_ALIGN_CENTER);
-    example->MoveTo(10, (p >= 1 && p <= 3) || p == 7 || p == 9 ? 10 : 119);
+    example->MoveTo(Ui(10), Ui((p >= 1 && p <= 3) || p == 7 || p == 9 ? 10 : 119));
   }
 
 public:
   NumberPanel(BWindow *owner, int s, const string &current)
-      : FolioPanel(owner, BRect(0, 0, 446, 233), "쪽 번호 매기기 — RenkuHWP") {
+      : FolioPanel(owner, UiRect(0, 0, 446, 233), "쪽 번호 매기기 — RenkuHWP") {
     BRect r = owner->Frame();
-    MoveTo(r.left + (r.Width() - 446) / 2, r.top + (r.Height() - 233) / 2);
+    MoveTo(r.left + (r.Width() - Bounds().Width()) / 2, r.top + (r.Height() - Bounds().Height()) / 2);
     MoveOnScreen();
     int p = (uint8)current[0], f = (uint8)current[1];
     string title = std::to_string(s + 1) + "구역  ·  번호 위치와 모양";
     auto label =
-        new BStringView(BRect(18, 12, 258, 37), "title", title.c_str());
+        new BStringView(UiRect(18, 12, 258, 37), "title", title.c_str());
     panel->AddChild(label);
     label->SetFont(be_bold_font);
-    position = Menu(BRect(18, 52, 252, 82), "위치", 64,
+    position = Menu(UiRect(18, 52, 252, 82), "위치", 64,
                     {"없음", "위 왼쪽", "위 가운데", "위 오른쪽", "아래 왼쪽",
                      "아래 가운데", "아래 오른쪽", "위 바깥쪽", "아래 바깥쪽",
                      "위 안쪽", "아래 안쪽"},
                     p > 0 && p <= 10 ? p : 5);
-    style = Menu(BRect(18, 94, 252, 124), "모양", 64, formats, f <= 16 ? f : 0);
-    dash = new BCheckBox(BRect(18, 137, 244, 163), "dash", "줄표 넣기",
+    style = Menu(UiRect(18, 94, 252, 124), "모양", 64, formats, f <= 16 ? f : 0);
+    dash = new BCheckBox(UiRect(18, 137, 244, 163), "dash", "줄표 넣기",
                          new BMessage('pick'));
     panel->AddChild(dash);
     dash->SetValue(current[2] != 0);
-    auto sheet = new BView(BRect(270, 19, 425, 174), "sheet", B_FOLLOW_NONE,
+    auto sheet = new BView(UiRect(270, 19, 425, 174), "sheet", B_FOLLOW_NONE,
                            B_WILL_DRAW);
     panel->AddChild(sheet);
     sheet->SetViewColor(255, 255, 255);
     for (int i = 0; i < 8; i++) {
       auto line =
-          new BView(BRect(13, 43 + 10 * i, i == 7 ? 80 : 142, 44 + 10 * i),
+          new BView(UiRect(13, 43 + 10 * i, i == 7 ? 80 : 142, 44 + 10 * i),
                     "line", B_FOLLOW_NONE, B_WILL_DRAW);
       sheet->AddChild(line);
       line->SetViewColor(210, 220, 234);
     }
-    example = new BStringView(BRect(10, 10, 145, 35), "sample", "");
+    example = new BStringView(UiRect(10, 10, 145, 35), "sample", "");
     sheet->AddChild(example);
     example->SetViewColor(255, 255, 255);
     example->SetHighColor(24, 97, 193);

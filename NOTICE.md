@@ -22,4 +22,4 @@ Copyright © 2026 rainygirl. 새로 작성한 RenkuHWP 코드에는 [MIT 라이�
 - Noto Emoji © 2013 Google LLC, [SIL OFL 1.1](fonts/NotoEmoji-OFL.txt).
 - RenkuHanja는 GlyphWiki Project의 Hanazono에서 필요한 글자를 추려 이름을 바꾼 글꼴입니다. [Hanazono Font License](fonts/Hanazono.LICENSE)를 따릅니다.
 - 패키지에 포함한 함초롬바탕과 함초롬돋움은 한글과컴퓨터의 글꼴입니다. 저장소에는 [출처와 사용 조건](fonts/HCR.md), 내려받기 스크립트와 검증값을 제공합니다.
-- Windows용 한글 2022, HFT 글꼴 및 해당 글꼴에서 추출한 윤곽선 파일은 저장소에 포함하지 않습니다. [실시간 연결 도구](live/README.md)는 별도로 설치한 한글과 [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html)를 사용합니다. PyMuPDF에는 AGPL 또는 상용 라이선스가 적용됩니다.
+- [실시간 연결 도구](live/README.md)는 별도로 설치한 한글과 [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html)를 사용합니다. PyMuPDF에는 AGPL 또는 상용 라이선스가 적용됩니다.

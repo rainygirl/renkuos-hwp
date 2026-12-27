@@ -1,0 +1,10 @@
+resource app_signature "application/x-vnd.RenkuHWP";
+resource app_flags B_MULTIPLE_LAUNCH;
+resource app_version {
+    major = 0, middle = 51, minor = 0, variety = B_APPV_BETA, internal = 1,
+    short_info = "RenkuHWP",
+    long_info = "Native HWP and HWPX text editor for RenkuOS"
+};
+resource(101, "BEOS:ICON") #'VICN' array {
+    $"6e63696604011c3855ff01f4f9ffff018cbbe5ff011256acff070a052a2449245732575c2a5c0a052c2648265533555a2c5a0a034825563348330a04322d422d423032300a0432344234423632360a04243b4c3b4c5624560a0c2e3f333f33463d463d3f423f42523d523d4b334b33522e52070a000100000a010101000a020102000a000103000a020104000a030105000a01010600"
+};

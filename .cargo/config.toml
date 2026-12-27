@@ -1,0 +1,5 @@
+[build]
+rustc-wrapper = "native/rustc.py"
+
+[env]
+HWP_FONTS = { value = "fonts", relative = true, force = false }

@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="24" viewBox="0 0 1080 24">
+  <!-- 24px cells in toolbar order. Paths use local coordinates. -->
+  <g fill="none" stroke="#2367ed" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <g id="new">
+      <path d="M13 21H5V3H14L19 8V12M13 3V9H19"/>
+      <path d="M18 14V22M14 18H22" stroke="#19995e" stroke-width="2.2"/>
+    </g>
+    <g id="open" transform="translate(24)">
+      <path d="M3 19V5H10L12 7H20V11" fill="#fff2cc" stroke="#d88b0b"/>
+      <path d="M3 19L6 10H22L19 19Z" fill="#ffce58" stroke="#d88b0b"/>
+    </g>
+    <g id="save" transform="translate(48)">
+      <path d="M4 3H17L21 7V21H3V3Z" fill="#e0edff"/>
+      <path d="M7 3V9H16V3M7 21V14H17V21" fill="white"/>
+      <path d="M13 5V7"/>
+    </g>
+    <g id="paper" transform="translate(72)">
+      <rect x="4" y="2" width="16" height="20" rx="1.7" fill="#fff"/>
+      <path d="M8 6H16V18H8Z" stroke="#7092bf" stroke-width="1.25" stroke-dasharray="2 2"/>
+      <path d="M8 10H16M8 14H14"/>
+    </g>
+    <g id="print" transform="translate(96)">
+      <path d="M6 9V3H18V9M6 17H2V9H22V17H18" fill="#e3efff"/>
+      <path d="M6 14H18V21H6Z" fill="white"/>
+      <path d="M17 11.5H18M9 17.5H15"/>
+    </g>
+    <g id="pdf" transform="translate(120)" stroke="#da442f">
+      <path d="M5 3H15L20 8V21H5Z M14 3V9H20"/>
+      <path d="M7 17Q11 15 12 9Q12 15 17 16Q11 14 7 18" stroke-width="1.45"/>
+    </g>
+    <g id="undo" transform="translate(144)" stroke-width="2.1">
+      <path d="M9 4L3 10L9 16M4 10H13Q21 10 21 19"/>
+    </g>
+    <g id="cut" transform="translate(168)">
+      <path d="M8 15L19 3M5 3L16 15"/>
+      <circle cx="6" cy="18" r="3.2"/><circle cx="18" cy="18" r="3.2"/>
+    </g>
+    <g id="copy" transform="translate(192)">
+      <path d="M6 16H3V3H15V6"/>
+      <rect x="8" y="8" width="12" height="13" rx="1.5" fill="#e7f0ff"/>
+      <path d="M11 12H17M11 16H15"/>
+    </g>
+    <g id="paste" transform="translate(216)">
+      <rect x="4" y="5" width="16" height="16" rx="2"/>
+      <rect x="8" y="3" width="8" height="5" rx="1" fill="#fff0c1" stroke="#dd9614"/>
+      <path d="M8 12H16M8 16H14"/>
+    </g>
+    <g id="bold" transform="translate(240)" stroke-width="3.3">
+      <path d="M7 4V20H14C22 20 21 12 14 12H7H13C20 12 20 4 13 4Z"/>
+    </g>
+    <g id="italic" transform="translate(264)" stroke-width="2.5">
+      <path d="M10 4H20M4 20H14M15 4L9 20"/>
+    </g>
+    <g id="smaller" transform="translate(288)">
+      <path d="M2 19L8 6L14 19M5 14H11M15 7H22" stroke-width="2"/>
+    </g>
+    <g id="larger" transform="translate(312)">
+      <path d="M2 20L8 4L14 20M5 14H11M15 7H22M18.5 3.5V10.5" stroke-width="2"/>
+    </g>
+    <g id="table" transform="translate(336)">
+      <path d="M2.5 4H21.5V9H2.5Z" fill="#b5d7ff"/>
+      <path d="M2.5 9V20H21.5V9M9 9V20M15 9V20M3 14.5H21"/>
+    </g>
+    <g id="picture" transform="translate(360)">
+      <rect x="2" y="4" width="20" height="16" rx="2"/>
+      <path d="M4 18L9 12L13 16L16 13L20 18" stroke="#269951"/>
+      <circle cx="15.5" cy="9" r="2.25" stroke="none" fill="#efa90c"/>
+    </g>
+    <g id="equation" transform="translate(384)" stroke-width="2.15">
+      <path d="M2 13H5L8 20L12 5H22M14 11L20 18M20 11L14 18"/>
+    </g>
+    <g id="objects" transform="translate(408)">
+      <rect x="3" y="4" width="12" height="12" rx="1" fill="#deebff"/>
+      <circle cx="15.5" cy="15" r="6" stroke="#8050d7" fill="#f0e7ff"/>
+    </g>
+    <g id="prev-section" transform="translate(432)">
+      <path d="M5 4V20M18 5L10 12L18 19" stroke-width="2.2"/>
+    </g>
+    <g id="next-section" transform="translate(456)">
+      <path d="M19 4V20M6 5L14 12L6 19" stroke-width="2.2"/>
+    </g>
+    <g id="prev-page" transform="translate(480)">
+      <path d="M5 15L12 8L19 15" stroke-width="2.3"/>
+    </g>
+    <g id="next-page" transform="translate(504)">
+      <path d="M5 9L12 16L19 9" stroke-width="2.3"/>
+    </g>
+    <g id="zoom" transform="translate(528)">
+      <circle cx="10" cy="10" r="7"/><path d="M15 15L21 21M7 10H13M10 7V13"/>
+    </g>
+    <g id="header" transform="translate(552)">
+      <rect x="4" y="2" width="16" height="20" rx="1.6" fill="white"/>
+      <rect x="6.5" y="4.5" width="11" height="4" rx=".6" fill="#3984fa" stroke="none"/>
+      <path d="M8 12H16M8 15H16M8 18H13" stroke="#92aacc" stroke-width="1.4"/>
+    </g>
+    <g id="footer" transform="translate(576)">
+      <rect x="4" y="2" width="16" height="20" rx="1.6" fill="white"/>
+      <rect x="6.5" y="15.5" width="11" height="4" rx=".6" fill="#3984fa" stroke="none"/>
+      <path d="M8 6H16M8 9H16M8 12H13" stroke="#92aacc" stroke-width="1.4"/>
+    </g>
+    <g id="numbering" transform="translate(600)">
+      <path d="M17 21H4V3H15L20 8V13M14 3V9H20" fill="white"/>
+      <path d="M8 12L11 10V17M8 17H14" stroke-width="2"/>
+      <circle cx="19" cy="18" r="4.3" fill="#188b62" stroke="none"/>
+      <path d="M17 18H21M19 16V20" stroke="white" stroke-width="1.5"/>
+    </g>
+    <g id="resize" transform="translate(624)">
+      <path d="M3 14V3H21V21H10" stroke-dasharray="2 3" stroke="#8095b1"/>
+      <path d="M3 13H11V21H3Z" fill="#d7e9ff"/><path d="M10 14L20 4M14 4H20V10" stroke-width="2"/>
+    </g>
+    <g id="field" transform="translate(648)">
+      <path d="M6 3H4V21H6M18 3H20V21H18"/>
+      <path d="M8 9H17M7 15H16M11 6L9 18M15 6L13 18" stroke="#147f93"/>
+    </g>
+    <g id="erase" transform="translate(672)">
+      <path d="M3 14L13 4Q14 3 15 4L21 10L11 20H8L3 15Z" fill="#dcecff"/>
+      <path d="M3 14L7 10L14 17L11 20H8L3 15Z" fill="#ffccc5" stroke="#d45249"/>
+      <path d="M15 20H22"/>
+    </g>
+    <g id="remove" transform="translate(696)" stroke="#cc4543">
+      <path d="M5 7L6 21H18L19 7" fill="#fff0ee"/><path d="M3 6H21M9 6V3H15V6M10 10V17M14 10V17"/>
+    </g>
+    <g id="discard" transform="translate(720)" stroke="#526985" stroke-width="2.1">
+      <circle cx="12" cy="12" r="9.25" stroke-width="1.6"/><path d="M8.5 8.5L15.5 15.5M15.5 8.5L8.5 15.5"/>
+    </g>
+    <g id="finish" transform="translate(744)">
+      <path d="M18 9V3H4V21H11M8 7H14M8 11H11"/>
+      <path d="M11 16L15 20L22 11" stroke="#13885f" stroke-width="2.7"/>
+    </g>
+    <g id="row-add" transform="translate(768)" stroke-width="1.55">
+      <rect x="2" y="3" width="17" height="16" rx="1" fill="white"/>
+      <path d="M2 11H19M10 3V19"/>
+      <path d="M4 15H15" stroke="#92baf8" stroke-width="3"/>
+      <circle cx="18" cy="17" r="5.5" fill="#169565" stroke="white"/>
+      <path d="M15.5 17H20.5M18 14.5V19.5" stroke="white"/>
+    </g>
+    <g id="column-add" transform="translate(792)" stroke-width="1.55">
+      <rect x="2" y="3" width="17" height="16" rx="1" fill="white"/>
+      <path d="M2 11H19M10 3V19"/>
+      <path d="M14.5 5V15" stroke="#92baf8" stroke-width="3"/>
+      <circle cx="18" cy="17" r="5.5" fill="#169565" stroke="white"/>
+      <path d="M15.5 17H20.5M18 14.5V19.5" stroke="white"/>
+    </g>
+    <g id="row-delete" transform="translate(816)" stroke-width="1.55">
+      <rect x="2" y="3" width="17" height="16" rx="1" fill="white"/>
+      <path d="M2 11H19M10 3V19"/>
+      <path d="M4 15H15" stroke="#92baf8" stroke-width="3"/>
+      <circle cx="18" cy="17" r="5.5" fill="#d64946" stroke="white"/>
+      <path d="M15.5 17H20.5" stroke="white"/>
+    </g>
+    <g id="column-delete" transform="translate(840)" stroke-width="1.55">
+      <rect x="2" y="3" width="17" height="16" rx="1" fill="white"/>
+      <path d="M2 11H19M10 3V19"/>
+      <path d="M14.5 5V15" stroke="#92baf8" stroke-width="3"/>
+      <circle cx="18" cy="17" r="5.5" fill="#d64946" stroke="white"/>
+      <path d="M15.5 17H20.5" stroke="white"/>
+    </g>
+    <g id="merge" transform="translate(864)" stroke-width="1.5">
+      <rect x="2" y="3" width="20" height="18" rx="1" fill="white"/>
+      <path d="M2 9H22M2 15H22M12 3V9M12 15V21"/>
+      <path d="M4 12H10L8 10M10 12L8 14M20 12H14L16 10M14 12L16 14" stroke="#008864"/>
+    </g>
+    <g id="unmerge" transform="translate(888)" stroke-width="1.55">
+      <rect x="2" y="3" width="20" height="18" rx="1" fill="white"/>
+      <path d="M12 3V21" stroke-dasharray="2 2"/>
+      <path d="M10 12H4L7 9M4 12L7 15M14 12H20L17 9M20 12L17 15" stroke="#008864"/>
+    </g>
+    <g id="split" transform="translate(912)" stroke-width="1.55">
+      <rect x="2" y="3" width="20" height="18" rx="1" fill="white"/>
+      <path d="M2 12H22M12 3V21" stroke="#008864"/>
+      <path d="M9 9L5 6H8M5 6V9M15 15L19 18H16M19 18V15"/>
+    </g>
+    <g id="even-width" transform="translate(936)" stroke-width="1.5">
+      <path d="M2 3V21M12 3V21M22 3V21M2 7H22M2 17H22"/>
+      <path d="M5 10L3 12L5 14M9 10L11 12L9 14M15 10L13 12L15 14M19 10L21 12L19 14" stroke="#008864"/>
+    </g>
+    <g id="even-height" transform="translate(960) rotate(90 12 12)" stroke-width="1.5">
+      <path d="M2 3V21M12 3V21M22 3V21M2 7H22M2 17H22"/>
+      <path d="M5 10L3 12L5 14M9 10L11 12L9 14M15 10L13 12L15 14M19 10L21 12L19 14" stroke="#008864"/>
+    </g>
+    <g id="sum" transform="translate(984)" stroke-width="2.2"><path d="M19 7V4H5L13 12L5 20H19V17"/></g>
+    <g id="find" transform="translate(1008)"><circle cx="10" cy="10" r="7" fill="#ecf4ff"/><path d="M15 15L21 21" stroke-width="3"/></g>
+    <g id="replace" transform="translate(1032)"><path d="M2 10L6 3L10 10M4 8H8M14 6H20V13M17 10L20 13L23 10"/><path stroke="#008864" d="M10 17H3V13M13 21V13H17C21 13 21 17 17 17H13H18C22 17 22 21 18 21Z"/></g>
+    <g id="replace-all" transform="translate(1056)"><path d="M3 5H13M3 10H11M3 15H9M3 20H8"/><path d="M15 7H20V13M17 10L20 13L23 10M11 18L14 21L21 15" stroke="#008864"/></g>
+  </g>
+</svg>

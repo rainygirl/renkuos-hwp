@@ -1,0 +1,45 @@
+{
+  "id": "renkuhwp",
+  "title": "RenkuHWP",
+  "description": "한글 문서의 본문과 표, 그림, 수식을 지면에서 편집하고 PDF로 저장하세요.",
+  "category": "생산성",
+  "icon": "paper",
+  "note": "HWP와 HWPX를 지원합니다.",
+  "locales": {
+    "en": {
+      "description": "Edit text, tables, pictures and equations directly on HWP and HWPX pages, then export to PDF.",
+      "note": ""
+    },
+    "ja": {
+      "description": "HWP・HWPX 文書の本文、表、画像、数式をページ上で直接編集し、PDF に書き出せます。",
+      "note": ""
+    },
+    "it": {
+      "description": "Modifica testo, tabelle, immagini e formule direttamente nelle pagine HWP e HWPX ed esporta in PDF.",
+      "note": ""
+    },
+    "fr": {
+      "description": "Modifiez le texte, les tableaux, les images et les équations dans vos documents HWP et HWPX, puis exportez-les en PDF.",
+      "note": ""
+    }
+  },
+  "screenshot": {
+    "src": "images/screenshots/renkuhwp.png",
+    "width": 1232,
+    "height": 816
+  },
+  "builds": {
+    "x86": {
+      "repo": "x86_gcc2",
+      "package": "renkuhwp_x86"
+    },
+    "x86_64": {
+      "repo": "x86_64",
+      "package": "renkuhwp"
+    },
+    "arm64": {
+      "repo": "arm64",
+      "package": "renkuhwp"
+    }
+  }
+}

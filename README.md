@@ -1,4 +1,8 @@
+<img src="icon.png" width="64" align="left" alt="">
+
 # RenkuHWP
+
+RenkuHWP는 RenkuOS에서 HWP·HWPX 문서의 글과 표, 그림, 수식을 인쇄 지면 위에서 직접 편집할 수 있는 네이티브 문서 편집기입니다.
 
 ## 설치
 

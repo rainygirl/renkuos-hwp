@@ -3,7 +3,7 @@
   "title": "RenkuHWP",
   "description": "한글 문서의 본문과 표, 그림, 수식을 지면에서 편집하고 PDF로 저장하세요.",
   "category": "생산성",
-  "icon": "paper",
+  "icon": "renkuhwp",
   "note": "HWP와 HWPX를 지원합니다.",
   "locales": {
     "en": {
